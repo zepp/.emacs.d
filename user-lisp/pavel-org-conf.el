@@ -1,20 +1,14 @@
 ;; my Org-mode configuration and helper functions -*- lexical-binding: t; -*-
 
+(require 'user-compat)
+(require 'user-common)
 (require 'pavel-text-conf)
-
-(defun pavel/org-agenda-capture ()
-  "Call `org-capture' from agenda buffer with the date and time at
-point."
-
-  (interactive)
-
-  (let ((org-overriding-default-time (org-get-cursor-date 1)))
-    (call-interactively 'org-capture)))
 
 (use-package org-agenda
   :bind (("C-x C-a" . org-agenda)
          (:map org-agenda-mode-map
-               ("C-x C-n" . pavel/org-agenda-capture)
+               ("C-x C-w")
+               ("C-x C-n" . org-agenda-capture)
                ("C-c C-w") ;; org-agenda-refile
 
                ("n" . org-agenda-next-item)
@@ -27,21 +21,13 @@ point."
                ("s" . org-agenda-schedule)
                ("r" . org-agenda-refile)
                ("C-c C-p" . org-agenda-set-property)))
-  :init
-  (setq
-   org-agenda-window-setup 'only-window
+  :config
+  (setopt
+   org-agenda-window-setup 'current-window
    org-agenda-start-on-weekday nil
    org-agenda-start-day "-1d"
    org-agenda-remove-tags t
-   org-agenda-time-grid
-   (let ((graphical (and (display-graphic-p)
-                         (char-displayable-p ?┄))))
-     `((daily)
-       (1000 1100 1200 1300 1400 1500 1600 1700 1800 1900)
-       ,(if graphical " ┄┄┄┄┄ " "......")
-       ""))
-   org-agenda-bulk-custom-functions
-   '((?a org-agenda-archive-default))))
+   org-agenda-use-time-grid nil))
 
 (use-package org-capture
   :bind (("C-x C-n" . org-capture)
@@ -50,32 +36,17 @@ point."
   :init
   (add-to-list 'display-buffer-alist
                '("CAPTURE-\\w+\\.org$"
-                 display-buffer-pop-up-window
-                 (dedicated . t))))
-
-(defconst pavel/rebuild-scheduler
-  (let ((timer (timer-create)))
-    (timer-set-function timer #'org-agenda-redo-all '(1))
-    (timer-set-idle-time timer 1) ;; 1 second
-    #'(lambda ()
-        (let ((list (org-buffer-list 'agenda t))
-              (buf (current-buffer)))
-          (when (member buf list)
-            (timer-activate-when-idle timer)))))
-
-  "watches Org-mode file buffers to schedule `org-agenda-redo-all'
-in all agenda buffers when Emacs idles")
-
-(defun pavel/rebuild-org-agenda ()
-  "wrapper to encapsulate `pavel/rebuild-scheduler' call"
-
-  (funcall pavel/rebuild-scheduler))
+                 (display-buffer-pop-up-window
+                  display-buffer-use-some-window)
+                 (dedicated . t)
+                 (window-min-width . 60))))
 
 (use-package org
   :bind (("C-x &" . org-store-link)
          (:map org-mode-map
                ("C-x C-n" . org-insert-heading-respect-content)
                ("C-c &") ;; org-mark-ring-goto
+               ("C-c $" . org-archive-subtree-default)
                ("M-m" . org-emphasize)
                ("C-M-f" . org-forward-element)
                ("C-M-b" . org-backward-element)
@@ -94,26 +65,7 @@ in all agenda buffers when Emacs idles")
                ("C-c C-x C-r" . org-reveal)))
 
   :init
-  (setq
-   org-hide-emphasis-markers t
-   org-tags-column 0
-   org-log-into-drawer t
-   org-log-done 'time
-   org-fold-catch-invisible-edits 'show-and-error
-   org-time-stamp-custom-formats '("<%a %d %b %Y>" . "<%a %H:%M %d %b %Y>")
-   org-goto-auto-isearch nil
-   org-id-link-to-org-use-id 'create-if-interactive-and-no-custom-id
-   org-id-uuid-program
-   (cond ((string= system-type "gnu/linux")
-          "uuidgen | awk '{print toupper($0)}'")
-         ((string= system-type "windows-nt") "guidgen /u")
-         (t "uuidgen"))
-
-   org-export-with-date nil
-   org-export-with-tags nil
-   org-export-with-toc nil
-   org-export-with-section-numbers nil
-   org-export-initial-scope 'subtree)
+  (add-to-list 'completion-preview-commands 'org-self-insert-command)
 
   (add-to-list 'display-buffer-alist
                '((or
@@ -129,25 +81,71 @@ in all agenda buffers when Emacs idles")
                  display-buffer-at-bottom
                  (dedicated . t)))
 
+  (add-to-list 'display-buffer-alist
+               '((or
+                  "\\*Org Table Edit Field\\*$"
+                  "\\*Edit Formulas\\*$")
+                 display-buffer-below-selected
+                 (dedicated . t)
+                 (window-height . 5)))
+
   :config
+  (setopt
+   org-hide-emphasis-markers t
+   org-tags-column 0
+   org-log-into-drawer t
+   org-log-done 'time
+   org-fold-catch-invisible-edits 'show-and-error
+   org-timestamp-custom-formats '("<%a %d %b %Y>" . "<%a %H:%M %d %b %Y>")
+   org-goto-auto-isearch nil)
+
   (add-to-list 'org-latex-packages-alist '("AUTO" "babel" t ("pdflatex")))
   (add-to-list 'org-latex-packages-alist '("" "tabularx"))
   (add-to-list 'org-latex-packages-alist '("" "spverbatim"))
+  (push '("\\.pptx$" . system) org-file-apps-windowsnt)
+  (push '("\\.xlsx$" . system) org-file-apps-windowsnt)
+  (push '("\\.docx$" . system) org-file-apps-windowsnt)
 
   :hook
   (org-mode-hook . org-indent-mode)
   (org-mode-hook . org-toggle-time-stamp-overlays)
   (org-mode-hook . auto-revert-mode)
-  (after-revert-hook . pavel/rebuild-org-agenda)
-  (org-mode-hook . flyspell-mode)
 
   :mode
   (("\\.org\\'" . org-mode)))
 
+(use-package org-id
+  :config
+  (setopt
+   org-id-link-to-org-use-id 'create-if-interactive-and-no-custom-id
+   org-id-uuid-program
+   (cond ((u-sys-linux-p)
+          "uuidgen | awk '{print toupper($0)}'")
+         ((u-sys-win-p) "guidgen /u")
+         (t "uuidgen")))
+  :demand t)
+
+(use-package org-refile
+  :config
+  (setopt
+   org-refile-use-outline-path 'file
+   ;; file and headline are combined
+   org-outline-path-complete-in-steps nil
+   org-refile-cache t))
+
+(use-package ox
+  :config
+  (setopt
+   org-export-with-date nil
+   org-export-with-tags nil
+   org-export-with-toc nil
+   org-export-with-section-numbers nil
+   org-export-initial-scope 'subtree))
+
 (use-package ox-html
   :after org
   :init
-  (setq
+  (setopt
    ;; highlight.js to be used
    org-html-htmlize-output-type nil
    org-html-self-link-headlines t
@@ -168,19 +166,19 @@ in all agenda buffers when Emacs idles")
                '("–" . "&#x2013;")))
 
 ;;;###autoload
-(defun pavel/set-org-dir-files (directory)
-  "sets Org-mode's notes directory, default and archive files
-location"
+(defun u-org-set-agenda-dir (directory &rest dirs)
+  "Sets Org-mode's default directory to DIRECTORY then expands
+default and archive files path relative to one."
   (interactive "D")
 
-  (setq
+  (setopt
    org-directory directory
-   org-agenda-files `(,directory)
+   org-agenda-files (if dirs (cons directory dirs) (list directory))
    org-default-notes-file (expand-file-name "default.org" directory)
    org-archive-location (expand-file-name "archive.org::" directory)))
 
 ;;;###autoload
-(defun pavel/org-agenda-upcase-uuids ()
+(defun u-org-agenda-upcase-uuids ()
   "upcases UUIDs in all Org-mode agenda files"
   (interactive)
 
@@ -190,7 +188,7 @@ location"
       (with-current-buffer buffer
         (if (buffer-modified-p)
             (message "%s is modified, so skipping it" (current-buffer))
-          (pavel/upcase-buffer-uuids)
+          (u-upcase-uuids buffer)
           (when (buffer-modified-p)
             (basic-save-buffer)
             (setq counter (1+ counter))))))
