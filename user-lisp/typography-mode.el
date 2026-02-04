@@ -1,11 +1,11 @@
 ;;; typography-mode.el --- mode to insert various typographic characters -*- lexical-binding: t; -*-
 
-;; Copyright (C) 2025 Pavel Sokolov
+;; Copyright (C) 2025-2026 Pavel Sokolov
 ;; All rights reserved.
 
-;; Author: Pavel Sokolov <pavel.zepp@gmail.com>
-;; Maintainer: Pavel Sokolov <pavel.zepp@gmail.com>
-;; Created: 2025
+;; Author: Pavel Sokolov <pavel@warp-link.ru>
+;; Maintainer: Pavel Sokolov <pavel@warp-link.ru>
+;; Created: 2025-2026
 
 ;; This file is NOT part of GNU Emacs.
 
@@ -18,16 +18,17 @@ so on)"
   ;; The minor mode bindings.
   :keymap
   `((,(kbd "M-q") . typography-smart-quotes)
-    (,(kbd "\"") . typography-smart-quotes)
     (,(kbd "C-M--") . typography-smart-dash)))
 
-(defgroup typography nil "Main group")
+(defgroup typography nil
+  "Main group"
+  :group 'extensions)
 
 (defun typography-quotes (method primary secondary)
   "utility function to build `typography-quotation-marks-alist' entry"
 
-  `(,method . ,`((primary . ,primary)
-                 (secondary . ,secondary))))
+  `(,method . ((primary . ,primary)
+               (secondary . ,secondary))))
 
 (defcustom typography-quotation-marks-alist
   (list (typography-quotes 'english-computer
@@ -88,7 +89,7 @@ Description:
                     (cons im type))))
             typography-quotation-marks-alist))
 
-(defun typograpy-method-marks (&optional method)
+(defun typography-method-marks (&optional method)
   (alist-get (or method (typography-current-im))
              typography-quotation-marks-alist))
 
@@ -97,7 +98,7 @@ Description:
 method"
 
   (insert
-   (let* ((marks (alist-get type (typograpy-method-marks)))
+   (let* ((marks (alist-get type (typography-method-marks)))
           (opening (car marks))
           (closing (cdr marks)))
      (format "%c%s%c" opening text closing))))
@@ -187,4 +188,4 @@ is not specified."
          arg
        (alist-get (typography-current-im) typography-dash-alist)))))
 
-(provide 'typograpy-mode)
+(provide 'typography-mode)
