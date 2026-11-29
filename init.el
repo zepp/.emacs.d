@@ -98,7 +98,10 @@
                (side . bottom)
                (window-min-height . 0.25)))
 
+(global-set-key (kbd "C-z") #'undo)
 (define-key ctl-x-map (kbd "q") #'quit-window)
+(define-key ctl-x-map (kbd "C-q") #'save-buffers-kill-terminal)
+(define-key ctl-x-map (kbd "C-r") #'read-only-mode)
 (define-key ctl-x-map (kbd "M-b") #'switch-to-buffer-other-window)
 (define-key ctl-x-map (kbd "M-f") #'find-file-other-window)
 
