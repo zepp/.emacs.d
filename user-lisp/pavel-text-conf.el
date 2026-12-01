@@ -85,6 +85,7 @@ usefull for text editing"
 
 (use-package markdown-mode
   :bind (:map markdown-mode-map
+              ("C-<return>" . markdown-insert-header-dwim)
               ;; marker keybindings resembling Org-mode
               ("M-m *" . markdown-insert-bold)
               ("M-m /" . markdown-insert-italic)
@@ -98,6 +99,8 @@ usefull for text editing"
               ("C-M-b" . markdown-outline-previous-same-level)
               ("C-M-k" . markdown-kill-block)
               ("C-M-SPC" . markdown-mark-block))
+  :config
+  (setopt markdown-unordered-list-item-prefix "- ")
   :ensure t)
 
 (provide 'pavel-text-conf)
