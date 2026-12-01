@@ -50,9 +50,10 @@
 
 (use-package elisp-mode
   :bind ([remap fill-paragraph] . lisp-fill-paragraph)
-  :hook (emacs-lisp-mode-hook . eldoc-mode)
   :bind (:map emacs-lisp-mode-map
-              ("C-c C-d" . debug-on-entry)))
+              (("C-c C-d" . debug-on-entry)
+               ("C-c C-e" . eval-last-sexp)))
+  :hook (emacs-lisp-mode-hook . eldoc-mode))
 
 (use-package web-mode
   :mode ("\\.html\\'" . web-mode)
