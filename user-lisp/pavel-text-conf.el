@@ -23,6 +23,9 @@
 
   :ensure t)
 
+(use-package abbrev
+  :bind (:map edit-abbrevs-mode-map ("C-x C-w")))
+
 (defun u-hunpsell-dicts(directory)
   "builds dictionary path alist for hunspell"
 
