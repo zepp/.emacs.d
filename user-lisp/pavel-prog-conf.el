@@ -125,14 +125,22 @@
               ("C-c *" . smerge-refine)
               ("C-c +" . smerge-combine-with-next)))
 
+(defun u-prog-long-lines ()
+  "Highlight long lines using `whitespace-mode'."
+
+  (setq-local whitespace-style
+              '(face space-after-tab space-before-tab
+                     trailing lines-char))
+  (whitespace-mode 1))
+
 (use-package magit
   :after ido
   :bind (("C-x C-v" . magit-file-dispatch) ;; find-alternate-file
          (:map magit-section-mode-map
+               ([(control tab)]) ;; allocated by `tab-bar-mode'
                ("M-1")
                ("M-2")
                ("M-3")
-               ("C-<tab>")
                ;; familiar keybindings
                ("C-M-u" . magit-section-up)
                ("C-M-f" . magit-section-forward-sibling)
@@ -144,9 +152,11 @@
    magit-display-buffer-function
    'magit-display-buffer-fullframe-status-v1)
 
-  ;; append to end of hook list
-  (add-hook 'git-commit-setup-hook 'turn-off-auto-fill t)
-  (add-hook 'git-commit-setup-hook #'text/ws-long-lines)
+  ;; commit message
+  (setf git-commit-setup-hook
+        (delete #'git-commit-setup-auto-fill git-commit-setup-hook))
+  (add-hook 'git-commit-setup-hook #'u-prog-long-lines)
+
   (add-to-list 'ido-ignore-buffers "^magit-process: .*")
   (add-to-list 'ido-ignore-buffers ".*\\.~[[:alnum:]]+~$")
   ;; to avoid a garbage in a process buffer

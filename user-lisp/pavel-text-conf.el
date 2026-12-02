@@ -5,17 +5,12 @@
 (require 'typography-mode)
 
 (use-package whitespace
-  :init
+  :config
   (setopt
    whitespace-style '(face
                       trailing
                       space-after-tab
                       space-before-tab)))
-
-(defun text/ws-long-lines ()
-  "highlights long lines using `whitespace-mode'"
-
-  (setq-local whitespace-style (cons 'lines-char whitespace-style)))
 
 (use-package visual-fill-column
   :init
