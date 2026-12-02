@@ -1,7 +1,15 @@
-;; various auxiliary commands and common functions -*- lexical-binding: t; -*-
+;;; user-common.el --- common functions -*- lexical-binding: t; -*-
+
+;; Copyright (C) 2026 Pavel Sokolov <pavel@warp-link.ru>
+;; Created: 2026
+
+;;; Commentary:
+;;; various auxiliary commands and common functions
 
 (require 'user-compat)
 (require 'eshell)
+
+;;; Code:
 
 (require 'package)
 (setopt  use-package-always-defer t
@@ -96,3 +104,4 @@ an existing one"
   (derived-mode-p '(prog-mode sgml-mode nxml-mode)))
 
 (provide 'user-common)
+;;; user-common.el ends here

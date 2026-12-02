@@ -1,9 +1,17 @@
-;; my configuration of various programming modes -*- lexical-binding: t; -*-
+;;; pavel-prog-conf.el --- configuration of various programming modes -*- lexical-binding: t; -*-
+
+;; Copyright (C) 2025-2026 Pavel Sokolov <pavel@warp-link.ru>
+;; Created: 2025-2026
+
+;;; Commentary:
+;;; configuration of various programming modes
 
 ;;-------------------------------------------------------------------------------
 
 (require 'user-common)
 (require 'pavel-text-conf)
+
+;;; Code:
 
 (add-to-list 'display-buffer-alist
              '((derived-mode . prog-mode)
@@ -36,6 +44,7 @@
   :ensure t)
 
 (defun u-prog-preserve-case ()
+  "Disable case fold in a search and a replace."
   (setq-local case-fold-search nil
               case-replace t))
 
@@ -70,7 +79,7 @@
   :ensure t)
 
 (defun u-projectile-eshell ()
-  "Starts `eshell' in a project's root directory."
+  "Start `eshell' in a project's root directory."
   (interactive)
 
   (u-eshell-jump (projectile-project-root)))
@@ -185,3 +194,4 @@
   :ensure t)
 
 (provide 'pavel-prog-conf)
+;;; pavel-prog-conf.el ends here

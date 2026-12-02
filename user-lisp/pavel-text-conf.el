@@ -1,8 +1,16 @@
-;; my configuration of text modes -*- lexical-binding: t; -*-
+;;; pavel-text-conf.el --- configuration of text modes -*- lexical-binding: t; -*-
+
+;; Copyright (C) 2025-2026 Pavel Sokolov <pavel@warp-link.ru>
+;; Created: 2025-2026
+
+;;; Commentary:
+;;; configuration of various text modes
 
 (require 'user-compat)
 (require 'user-common)
 (require 'typography-mode)
+
+;;; Code:
 
 (use-package whitespace
   :config
@@ -22,7 +30,7 @@
   :bind (:map edit-abbrevs-mode-map ("C-x C-w")))
 
 (defun u-hunpsell-dicts(directory)
-  "builds dictionary path alist for hunspell"
+  "Build for Hunspell an alist of dictionaries located in DIRECTORY."
 
   (let ((root (expand-file-name directory)))
     (mapcar #'(lambda(file)
@@ -63,8 +71,7 @@
   (text-mode-hook . u-minor-text-modes))
 
 (defun u-minor-text-modes ()
-  "checks current buffer major mode then enables additional minor modes
-usefull for text editing"
+  "Enable additional minor modes usefull for a text editing."
 
   (abbrev-mode 1)
   (visual-line-fill-column-mode 1)
@@ -99,3 +106,4 @@ usefull for text editing"
   :ensure t)
 
 (provide 'pavel-text-conf)
+;;; pavel-text-conf.el ends here
